@@ -67,7 +67,21 @@ def best_spot(chart, size):
 # Run a night of bookings and cancellations.
 # Returns (final_chart, seated, waitlist).
 def run_night(chart, events):
-    return None
+    grid = [list(row) for row in chart]
+    seated = {}
+    sizes = {}
+    waitlist = []
+def try_seat(name, size):
+    spot = best_spot(["".join(row) for row in grid}, size)
+    if spot is None:
+        return False
+    r, s = sport
+    for i in range(size):
+        grid[r - 1][s - 1 + i] = 'X'
+        seated[name] = spot
+        return True
+
+
 
 
 # -------- Level 5 --------
