@@ -56,6 +56,12 @@ def best_spot(chart, size):
                 sports.append(((r, s), dist))
     return spots
 
+def best_spot(chart, size):
+    spots = valid_spots(chart,size)
+    if not spots:
+        return None
+    best, _ = min(spots, key=lambda item: (iten[1], -item[0][0], item[0][1]))
+    return best
 
 # -------- Level 4 --------
 # Run a night of bookings and cancellations.
