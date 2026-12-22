@@ -6,19 +6,35 @@
 #
 
 from data import CHART, EVENTS, SHOWS
-
+CHART = [
+    "XXOOXOOOX",   # row 1 (closest to the screen)
+    "OOOXXOOOO",   # row 2
+    "XOOOOXXOO",   # row 3
+    "OOXXOOOOO",   # row 4
+    "XXXOOOXXX",   # row 5 (back row)
+]
 
 # -------- Level 1 --------
 # Every open seat, as a list of (row, seat).
 def open_seats(chart):
-    return None
+    seats = []
+    for r_idx, row in enumerate(chart):
+        for s_idx, seat in enumerate(row):
+            if seat == '0':
+                seats.append((r_idx, s_idx))
+    return seats
 
 
 # -------- Level 2 --------
 # Every way to seat `size` people side by side in one row.
 # Each way is a list of (row, seat).
 def all_spots(chart, size):
-    return None
+    spots = []
+    for r, row in enumerate(chart, start=1):
+        for s in range(1,len(row) - size + 2):
+            if row[s -1:s - 1 + size] == '0' * size:
+                spots.append([(r, s +i) for i in range(size)])
+    return spots
 
 
 # -------- Level 3 --------
