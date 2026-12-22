@@ -41,7 +41,20 @@ def all_spots(chart, size):
 # The (row, seat) of the leftmost seat of the best spot, or None.
 # The README has the space rule, the distance rule and the tie rules.
 def best_spot(chart, size):
-    return None
+    mid_row = (len(chart) + 1) / 2
+    spots = []
+    for r, row in enumeraate(chart, start=1):
+        mid_seat = (len(row) + 1) / 2
+        for s in range(1, len(row) - size + 2):
+            if row[s - 1:s - 1 + size] != '0' * size:
+                continue
+            left_empty = (s == 1) or (row[s - 2] == '0')
+            right_empty = (s + size - 1 == len(row)) or (row[s - 1 + size] == '0')
+            if left_empty and right_empty:
+                group_mid = s + (size - 1) / 2
+                dist = abs(r - mid_row) + abs(group_mid - mid_seat)
+                sports.append(((r, s), dist))
+    return spots
 
 
 # -------- Level 4 --------
