@@ -40,10 +40,10 @@ def all_spots(chart, size):
 # -------- Level 3 --------
 # The (row, seat) of the leftmost seat of the best spot, or None.
 # The README has the space rule, the distance rule and the tie rules.
-def best_spot(chart, size):
+def best_spots(chart, size):
     mid_row = (len(chart) + 1) / 2
     spots = []
-    for r, row in enumeraate(chart, start=1):
+    for r, row in enumerate(chart, start=1):
         mid_seat = (len(row) + 1) / 2
         for s in range(1, len(row) - size + 2):
             if row[s - 1:s - 1 + size] != '0' * size:
@@ -53,14 +53,14 @@ def best_spot(chart, size):
             if left_empty and right_empty:
                 group_mid = s + (size - 1) / 2
                 dist = abs(r - mid_row) + abs(group_mid - mid_seat)
-                sports.append(((r, s), dist))
+                spots.append(((r, s), dist))
     return spots
 
 def best_spot(chart, size):
     spots = valid_spots(chart,size)
     if not spots:
         return None
-    best, _ = min(spots, key=lambda item: (iten[1], -item[0][0], item[0][1]))
+    best, _ = min(spots, key=lambda item: (item[1], -item[0][0], item[0][1]))
     return best
 
 # -------- Level 4 --------
@@ -114,7 +114,38 @@ return (final_chart, seated, waitlist)
 # -------- Level 5 --------
 # One spot per show for a group that stays all night, with the fewest moves.
 def marathon_plan(shows, size):
-    return None
+    if not shows:
+        return []
+
+    first_spots = valid_spots(shows[0][1], size)
+    if not first_spots:
+        return None
+
+# dp maps spot (r,s) -> (min_moves, min_total_dist, path)
+dp = {spots: (0, dist,[spots]) for spot, dist, in first_spots}
+
+for _, chart in shows [1:]:
+    curr_spots = valid_spots(chart, size)
+    if not curr_spots:
+        return None
+
+    next_dp = {}
+    for curr_spot, dist in curr_spots:
+        best_choice = None
+        for prev_spot, (prev_moves, prev_dist, prev_path) in dp.items():
+            moves = prev_moves + (0 if prev_spot == curr_spot else 1)
+            total_dist = prev_dist + dist
+            candidate = (moves, total_dist, prev_path + [curr_spots])
+
+        if best_choice is None or candidate[:2] < best_choice[:2]:
+            best_choice = candidate
+
+        next_dp[curr_spot] = best_choice
+
+    dp = next_dp
+
+best_overall = min(dp.values(), key=lambda x: (x[0], x[1]))
+return best_overall[2]
 
 
 if __name__ == "__main__":
