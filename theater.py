@@ -72,15 +72,42 @@ def run_night(chart, events):
     sizes = {}
     waitlist = []
 def try_seat(name, size):
-    spot = best_spot(["".join(row) for row in grid}, size)
+    spot = best_spot(["".join(row) for row in grid], size)
     if spot is None:
         return False
-    r, s = sport
+    r, s = spot
     for i in range(size):
         grid[r - 1][s - 1 + i] = 'X'
         seated[name] = spot
         return True
 
+for event in events:
+    if event[0] == 'book':
+        _,name = event
+        size[name] = size
+        if not try_seat(name, size):
+            waitlist.append(name)
+    
+    elif event[0] == 'cancel':
+        _, name = event
+        if name in seated:
+            r, s = seated.pop(name)
+            size = sizes.pop(name)
+            for i in range(size):
+                grid[r - 1][s - 1 + i] = '.'
+
+            still_waiting = []
+            for w_name in waitlist:
+                if not try_seat(w_name, sizes[w_name]):
+                    still_waiting.append(w_name)
+            waitlist = still_waitlsting
+        elif name in waitlist
+        waitlist.remove(name)
+        sizes.pop(name, None)
+
+final_chart = ["".join(row) for row in grid]
+return (final_chart, seated, waitlist)
+                
 
 
 
