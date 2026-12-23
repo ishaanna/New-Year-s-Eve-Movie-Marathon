@@ -20,7 +20,7 @@ def open_seats(chart):
     seats = []
     for r_idx, row in enumerate(chart):
         for s_idx, seat in enumerate(row):
-            if seat == '0':
+            if seat == 'O':
                 seats.append((r_idx, s_idx))
     return seats
 
@@ -32,7 +32,7 @@ def all_spots(chart, size):
     spots = []
     for r, row in enumerate(chart, start=1):
         for s in range(1,len(row) - size + 2):
-            if row[s -1:s - 1 + size] == '0' * size:
+            if row[s -1:s - 1 + size] == 'O' * size:
                 spots.append([(r, s +i) for i in range(size)])
     return spots
 
@@ -48,8 +48,8 @@ def best_spots(chart, size):
         for s in range(1, len(row) - size + 2):
             if row[s - 1:s - 1 + size] != '0' * size:
                 continue
-            left_empty = (s == 1) or (row[s - 2] == '0')
-            right_empty = (s + size - 1 == len(row)) or (row[s - 1 + size] == '0')
+            left_empty = (s == 1) or (row[s - 2] == 'O')
+            right_empty = (s + size - 1 == len(row)) or (row[s - 1 + size] == 'O')
             if left_empty and right_empty:
                 group_mid = s + (size - 1) / 2
                 dist = abs(r - mid_row) + abs(group_mid - mid_seat)
@@ -81,32 +81,32 @@ def try_seat(name, size):
         seated[name] = spot
         return True
 
-for event in events:
-    if event[0] == 'book':
-        _,name = event
-        size[name] = size
-        if not try_seat(name, size):
-            waitlist.append(name)
-    
-    elif event[0] == 'cancel':
-        _, name = event
-        if name in seated:
-            r, s = seated.pop(name)
-            size = sizes.pop(name)
-            for i in range(size):
-                grid[r - 1][s - 1 + i] = '.'
+    for event in events:
+        if event[0] == 'book':
+            _,name = event
+            size[name] = size
+            if not try_seat(name, size):
+                waitlist.append(name)
+        
+        elif event[0] == 'cancel':
+            _, name = event
+            if name in seated:
+                r, s = seated.pop(name)
+                size = sizes.pop(name)
+                for i in range(size):
+                    grid[r - 1][s - 1 + i] = '.'
 
-            still_waiting = []
-            for w_name in waitlist:
-                if not try_seat(w_name, sizes[w_name]):
-                    still_waiting.append(w_name)
-            waitlist = still_waitlsting
-        elif name in waitlist
-        waitlist.remove(name)
-        sizes.pop(name, None)
+                still_waiting = []
+                for w_name in waitlist:
+                    if not try_seat(w_name, sizes[w_name]):
+                        still_waiting.append(w_name)
+                waitlist = still_waitlsting
+            elif name in waitlist:
+                waitlist.remove(name)
+                sizes.pop(name, None)
 
-final_chart = ["".join(row) for row in grid]
-return (final_chart, seated, waitlist)
+        final_chart = ["".join(row) for row in grid]
+        return (final_chart, seated, waitlist)
                 
 
 
@@ -121,31 +121,31 @@ def marathon_plan(shows, size):
     if not first_spots:
         return None
 
-# dp maps spot (r,s) -> (min_moves, min_total_dist, path)
-dp = {spots: (0, dist,[spots]) for spot, dist, in first_spots}
+    # dp maps spot (r,s) -> (min_moves, min_total_dist, path)
+    dp = {spots: (0, dist,[spots]) for spot, dist, in first_spots}
 
-for _, chart in shows [1:]:
-    curr_spots = valid_spots(chart, size)
-    if not curr_spots:
-        return None
+    for _, chart in shows [1:]:
+        curr_spots = valid_spots(chart, size)
+        if not curr_spots:
+            return None
 
-    next_dp = {}
-    for curr_spot, dist in curr_spots:
-        best_choice = None
-        for prev_spot, (prev_moves, prev_dist, prev_path) in dp.items():
-            moves = prev_moves + (0 if prev_spot == curr_spot else 1)
-            total_dist = prev_dist + dist
-            candidate = (moves, total_dist, prev_path + [curr_spots])
+        next_dp = {}
+        for curr_spot, dist in curr_spots:
+            best_choice = None
+            for prev_spot, (prev_moves, prev_dist, prev_path) in dp.items():
+                moves = prev_moves + (0 if prev_spot == curr_spot else 1)
+                total_dist = prev_dist + dist
+                candidate = (moves, total_dist, prev_path + [curr_spots])
 
-        if best_choice is None or candidate[:2] < best_choice[:2]:
-            best_choice = candidate
+            if best_choice is None or candidate[:2] < best_choice[:2]:
+                best_choice = candidate
 
-        next_dp[curr_spot] = best_choice
+            next_dp[curr_spot] = best_choice
 
-    dp = next_dp
+        dp = next_dp
 
-best_overall = min(dp.values(), key=lambda x: (x[0], x[1]))
-return best_overall[2]
+    best_overall = min(dp.values(), key=lambda x: (x[0], x[1]))
+    return best_overall[2]
 
 
 if __name__ == "__main__":
